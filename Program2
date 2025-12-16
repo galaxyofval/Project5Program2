@@ -1,0 +1,117 @@
+// Program 2
+
+
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <cmath>
+
+using namespace std;
+
+class BasicShape {
+private:
+    double area_;
+    string name_;
+
+public:
+    BasicShape() : area_(0.0), name_("") {}
+    virtual ~BasicShape() = default;
+
+    void setArea(double a) { area_ = a; }
+    double getArea() const { return area_; }
+
+    void setName(const string& n) { name_ = n; }
+    string getName() const { return name_; }
+
+    virtual void calcArea() = 0;
+};
+
+class Circle : public BasicShape {
+private:
+    double xCenter_;
+    double yCenter_;
+    double radius_;
+
+public:
+    // Constructor: x, y, r required; n defaults to "Circle"
+    Circle(double x, double y, double r, const string& n = "Circle")
+        : xCenter_(x), yCenter_(y), radius_(r) {
+        setName(n);
+        calcArea();
+    }
+
+    void calcArea() override {
+        const double pi = 3.14159265358979323846;
+        double a = pi * radius_ * radius_;
+        setArea(a);
+    }
+
+    double getXCenter() const { return xCenter_; }
+    double getYCenter() const { return yCenter_; }
+    double getRadius() const { return radius_; }
+};
+
+class Rectangle : public BasicShape {
+private:
+    double length_;
+    double width_;
+
+public:
+    // Constructor: l, w required; n defaults to "Rectangle"
+    Rectangle(double l, double w, const string& n = "Rectangle")
+        : length_(l), width_(w) {
+        setName(n);
+        calcArea();
+    }
+
+    void calcArea() override {
+        setArea(length_ * width_);
+    }
+
+    double getLength() const { return length_; }
+    double getWidth() const { return width_; }
+};
+
+class Square : public Rectangle {
+private:
+    double side_;
+
+public:
+    // Square passes side to Rectangle for both length and width
+    Square(double s, const string& n = "Square")
+        : Rectangle(s, s, n), side_(s) {
+        setName(n);
+        // Rectangle handles the calcArea function.
+    }
+
+    double getSide() const { return side_; }
+};
+
+int main() {
+    BasicShape* shapes[6];
+
+    // Two rectangles
+    shapes[0] = new Rectangle(10.0, 4.0, "Wide Rectangle");
+    shapes[1] = new Rectangle(3.5, 7.25, "Tall Rectangle");
+
+    // Two circles
+    shapes[2] = new Circle(0.0, 0.0, 2.0, "Small Circle");
+    shapes[3] = new Circle(5.0, -3.0, 6.5, "Big Circle");
+
+    // A square
+    shapes[4] = new Square(5.0, "Perfect Square");
+    
+    // Super skinny Rectangle
+    shapes[5] = new Rectangle(0.01,10, "Super-Skinny Rectangle");
+
+    cout << fixed << setprecision(3);
+    for (BasicShape* s : shapes) {
+        cout << s->getName() << " area = " << s->getArea() << "\n";
+    }
+
+    for (BasicShape* s : shapes) {
+        delete s;
+    }
+
+    return 0;
+}
